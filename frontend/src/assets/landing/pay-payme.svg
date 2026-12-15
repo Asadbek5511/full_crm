@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 26" width="88" height="26" role="img" aria-label="Payme">
+  <text x="0" y="20" font-family="Inter, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#20242c">Pay</text>
+  <path d="M39 4h35.5l8 9-8 9H39a2.5 2.5 0 0 1-2.5-2.5v-13A2.5 2.5 0 0 1 39 4z" fill="#00cfc8"/>
+  <text x="44" y="19.5" font-family="Inter, Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff">me</text>
+</svg>

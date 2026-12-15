@@ -1,0 +1,3065 @@
+/* ================= IT Live Academy — Admin dashboard =================
+   Dizayn tokenlari Figma eksportlaridan olingan (Dashboard / Administratorlar /
+   Kurslar / To'lovlar / Izohlar / Profil).                                  */
+/* Tokenlar :root'da — dialoglar portal orqali `.admin` tashqarisida render bo'ladi. */
+:root {
+  /* Brend */
+  --blue: #3b81f4;
+  --blue-600: #2f6ce0;
+  --blue-700: #2559c4;
+  --blue-050: #eef4ff;
+  --blue-ring: rgba(59, 129, 244, 0.28);
+
+  /* Neytral shkala */
+  --gray-900: #0d1017;
+  --gray-800: #1c232c;
+  --gray-700: #2f3641;
+  --gray-600: #464d59;
+  --gray-500: #636c79;
+  --gray-400: #99a0a8;
+  --gray-300: #d7d9dd;
+  --gray-200: #e3e4e6;
+  --gray-100: #f0f1f2;
+  --gray-050: #f7f7f8;
+
+  /* Sirtlar */
+  --bg: #f0f1f2;
+  --surface: #ffffff;
+  --sidebar-bg: #0d1017;
+  --sidebar-hover: #191c23;
+  --sidebar-active: #25272e;
+  --sidebar-badge: #202329;
+
+  /* Semantik */
+  --success-bg: #e8f5f1;
+  --success-fg: #116a53;
+  --danger: #ef4444;
+  --danger-bg: #fdecec;
+  --danger-fg: #d92d20;
+  --warning-bg: #fff4e0;
+  --warning-fg: #b9770a;
+
+  /* Soyalar */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 6px 16px rgba(16, 24, 40, 0.09);
+  --shadow-lg: 0 18px 40px rgba(16, 24, 40, 0.14);
+  --shadow-blue: 0 8px 20px rgba(59, 129, 244, 0.32);
+
+  /* Harakat */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 0.14s;
+  --dur-2: 0.24s;
+  --dur-3: 0.4s;
+
+  --sidebar-w: 264px;
+  --radius: 10px;
+}
+
+.admin {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--gray-800);
+}
+.admin *,
+.admin *::before,
+.admin *::after {
+  box-sizing: border-box;
+}
+/* Dialoglar ham bir xil tipografiya va box-sizing bilan ishlaydi */
+.admin-dialog .MuiPaper-root,
+.admin-dialog .MuiPaper-root *,
+.admin-dialog .MuiPaper-root *::before,
+.admin-dialog .MuiPaper-root *::after {
+  box-sizing: border-box;
+}
+.admin-dialog .MuiPaper-root {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--gray-800);
+}
+
+/* ================= Animatsiya kutubxonasi ================= */
+@keyframes admin-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes admin-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes admin-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes admin-shimmer {
+  from {
+    background-position: -180% 0;
+  }
+  to {
+    background-position: 180% 0;
+  }
+}
+@keyframes admin-ripple {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes admin-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.28);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+@keyframes admin-pulse-ring-green {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.3);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(34, 197, 94, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+@keyframes admin-draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes admin-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.55;
+  }
+}
+
+/* ---------------- Sidebar (dark) ---------------- */
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: var(--sidebar-w);
+  height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sidebar-bg);
+  color: #cbd3e1;
+  transition: width var(--dur-3) var(--ease);
+  will-change: width;
+}
+.admin-sidebar__logo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 80px;
+  padding: 0 18px 0 24px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.admin-sidebar__logo img {
+  width: 108px;
+  min-width: 108px;
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.admin-sidebar__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e7eaf0;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+.admin-sidebar__toggle:hover {
+  background: #fff;
+  border-color: #fff;
+  color: #0d1017;
+}
+.admin-sidebar__toggle:active {
+  transform: scale(0.92);
+}
+.admin-sidebar__toggle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.admin-sidebar__toggle svg {
+  transition: transform var(--dur-3) var(--ease);
+}
+
+.admin-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.admin-nav::-webkit-scrollbar {
+  width: 6px;
+}
+.admin-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+.admin-sidebar__section {
+  align-self: flex-start;
+  margin: 4px 4px 10px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #e7eaf0;
+  background: var(--sidebar-badge);
+  border-radius: 8px;
+}
+
+/* Navigatsiya elementi — hover'da yorug'lik chizig'i chapdan chiqadi */
+.admin-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #c9ced8;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease),
+    padding-left var(--dur-2) var(--ease);
+}
+.admin-nav__item::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 3px;
+  background: var(--blue);
+  transform: translateY(-50%);
+  transition: height var(--dur-2) var(--ease-spring);
+}
+.admin-nav__item svg {
+  font-size: 20px;
+  color: #98a2b3;
+  flex-shrink: 0;
+  transition: color var(--dur-2) var(--ease), transform var(--dur-2) var(--ease-spring);
+}
+.admin-nav__item:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+.admin-nav__item:hover svg {
+  color: #fff;
+  transform: scale(1.08);
+}
+.admin-nav__item:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.admin-nav__item:active {
+  transform: scale(0.985);
+}
+.admin-nav__item.active {
+  background: var(--sidebar-active);
+  color: #fff;
+  font-weight: 600;
+}
+.admin-nav__item.active::before {
+  height: 18px;
+}
+.admin-nav__item.active svg {
+  color: #fff;
+}
+.admin-nav__chevron {
+  margin-left: auto;
+  font-size: 18px !important;
+  transition: transform var(--dur-3) var(--ease) !important;
+}
+.admin-navgroup--open > .admin-nav__item .admin-nav__chevron {
+  transform: rotate(180deg);
+}
+
+/* Akkordeon — grid-rows 0fr → 1fr silliq ochiladi */
+.admin-navgroup__wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-3) var(--ease);
+}
+.admin-navgroup--open > .admin-navgroup__wrap {
+  grid-template-rows: 1fr;
+}
+.admin-navgroup__children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: hidden;
+  margin-left: 23px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.admin-navgroup--open > .admin-navgroup__wrap .admin-navgroup__children {
+  opacity: 1;
+  transition-delay: 0.06s;
+  padding-block: 2px 4px;
+}
+.admin-nav__child {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.admin-nav__child:hover {
+  padding-left: 16px;
+}
+
+/* Yig'ilgan sidebar (desktop) */
+.admin--collapsed {
+  --sidebar-w: 84px;
+}
+.admin--collapsed .admin-nav {
+  overflow: visible;
+}
+.admin--collapsed .admin-nav__item span,
+.admin--collapsed .admin-nav__chevron,
+.admin--collapsed .admin-sidebar__section,
+.admin--collapsed .admin-navgroup__wrap {
+  display: none;
+}
+.admin--collapsed .admin-nav__item {
+  justify-content: center;
+  padding-inline: 0;
+}
+.admin--collapsed .admin-nav__item::before {
+  display: none;
+}
+.admin--collapsed .admin-sidebar__logo {
+  padding: 0;
+  justify-content: center;
+}
+.admin--collapsed .admin-sidebar__logo img {
+  display: none;
+}
+.admin--collapsed .admin-sidebar__toggle svg {
+  transform: scaleX(-1);
+}
+/* Yig'ilganda nom tooltip sifatida chiqadi */
+.admin--collapsed .admin-nav__item[data-title]::after {
+  content: attr(data-title);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 70;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #1c232c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-6px, -50%);
+  transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.admin--collapsed .admin-nav__item[data-title]:hover::after {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* ---------------- Main ---------------- */
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------------- Topbar ---------------- */
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 76px;
+  padding: 0 32px;
+  background: var(--bg);
+  backdrop-filter: saturate(180%) blur(8px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+.admin-topbar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.admin-topbar__label svg {
+  color: var(--gray-900);
+  font-size: 22px;
+}
+.admin-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+/* Oq kartochka ko'rinishidagi topbar tugmalari */
+.admin-iconbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--gray-800);
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+}
+.admin-iconbtn svg {
+  font-size: 21px;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.admin-iconbtn:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+.admin-iconbtn:hover svg {
+  transform: scale(1.1);
+}
+.admin-iconbtn:active {
+  transform: translateY(0) scale(0.94);
+}
+.admin-iconbtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--blue-ring);
+}
+.admin-iconbtn__badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  animation: admin-pulse-ring 2.6s var(--ease) infinite;
+}
+/* Qo'ng'iroq belgisi hoverda silkiydi */
+@keyframes admin-bell {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(12deg);
+  }
+  40% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+.admin-iconbtn--bell:hover svg {
+  animation: admin-bell 0.6s var(--ease);
+  transform-origin: 50% 15%;
+}
+.admin-iconbtn--gear:hover svg {
+  transform: rotate(90deg);
+}
+
+/* Til tanlash */
+.admin-lang {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.admin-lang:hover {
+  border-color: var(--blue);
+  box-shadow: var(--shadow-md);
+}
+.admin-lang:active {
+  transform: scale(0.97);
+}
+.admin-lang:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--blue-ring);
+}
+.admin-lang svg {
+  color: var(--gray-500);
+  transition: transform var(--dur-2) var(--ease);
+}
+.admin-lang--open svg {
+  transform: rotate(180deg);
+}
+
+/* Profil tugmasi */
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 12px 0 5px;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.admin-profile:hover,
+.admin-profile--open {
+  border-color: var(--blue);
+  box-shadow: var(--shadow-md);
+}
+.admin-profile:active {
+  transform: scale(0.98);
+}
+.admin-profile:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--blue-ring);
+}
+.admin-profile--open .admin-profile__caret {
+  transform: rotate(180deg);
+}
+.admin-profile__caret {
+  color: var(--gray-400);
+  flex-shrink: 0;
+  transition: transform var(--dur-2) var(--ease);
+}
+.admin-profile__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #c7d2fe, #6f9bff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+}
+.admin-profile__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-profile__name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.admin-profile__name strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.admin-profile__name span {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+/* Ochiluvchi menyular */
+.admin-menu,
+.admin-profile-menu {
+  min-width: 232px;
+  margin-top: 8px;
+  border: 1px solid var(--gray-200);
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-lg) !important;
+  overflow: hidden;
+}
+.admin-menu .MuiList-root {
+  padding: 8px;
+}
+.admin-menu .MuiMenuItem-root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--gray-800);
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    padding-left var(--dur-1) var(--ease);
+}
+.admin-menu .MuiMenuItem-root:hover {
+  background: var(--gray-050);
+  padding-left: 15px;
+}
+.admin-menu .MuiMenuItem-root svg {
+  flex-shrink: 0;
+  color: var(--gray-600);
+  transition: transform var(--dur-2) var(--ease);
+}
+.admin-menu .MuiMenuItem-root:hover svg {
+  transform: translateX(2px);
+}
+.admin-menu--danger .MuiMenuItem-root:last-of-type:hover {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+.admin-menu--danger .MuiMenuItem-root:last-of-type:hover svg {
+  color: var(--danger-fg);
+}
+
+/* ---------------- Content ---------------- */
+.admin-content {
+  padding: 8px 32px 40px;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+}
+.admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--gray-500);
+}
+.admin-breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease);
+}
+.admin-breadcrumb a:hover {
+  color: var(--blue);
+}
+.admin-breadcrumb .sep {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gray-400);
+  flex-shrink: 0;
+}
+.admin-breadcrumb .current {
+  color: var(--gray-700);
+}
+.admin-page-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--gray-900);
+}
+
+/* Sahifa sarlavhasi bloki */
+.admin-pagehead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.admin-pagehead__title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--gray-900);
+}
+.admin-subhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--gray-500);
+  margin: 0 0 22px;
+}
+.admin-subhead .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gray-400);
+  animation: admin-dot-pulse 2.4s var(--ease) infinite;
+}
+
+/* ================= TUGMALAR ================= */
+/* Umumiy asos: barcha admin tugmalari shu qatlamdan meros oladi. */
+.abtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.abtn:disabled,
+.abtn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.abtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--blue-ring);
+}
+.abtn svg {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+/* Matn va ikonkalar to'lqin/yorug'lik ustida turadi */
+.abtn__label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+/* Bosilganda tarqaladigan to'lqin */
+.abtn__ripple {
+  position: absolute;
+  z-index: 1;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.26;
+  transform: scale(0);
+  pointer-events: none;
+  animation: admin-ripple 0.6s var(--ease-out) forwards;
+}
+/* Hoverda o'tib ketadigan yorug'lik */
+.abtn--primary::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.55s var(--ease-out);
+}
+.abtn--primary:hover::after {
+  left: 120%;
+}
+
+.abtn--primary {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+.abtn--primary:hover:not(:disabled) {
+  background: var(--blue-600);
+  box-shadow: var(--shadow-blue);
+  transform: translateY(-2px);
+}
+.abtn--primary:active:not(:disabled) {
+  background: var(--blue-700);
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+
+.abtn--outline {
+  background: var(--surface);
+  border-color: var(--gray-200);
+  color: var(--gray-700);
+  box-shadow: var(--shadow-xs);
+}
+.abtn--outline:hover:not(:disabled) {
+  border-color: var(--gray-300);
+  background: var(--gray-050);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.abtn--outline:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Yumshoq kulrang pill (Profil sahifasidagi «O'chirish») */
+.abtn--soft {
+  background: var(--gray-100);
+  color: var(--gray-500);
+}
+.abtn--soft:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+.abtn--soft:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.abtn--ghost {
+  background: transparent;
+  color: var(--gray-600);
+}
+.abtn--ghost:hover:not(:disabled) {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+.abtn--ghost:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.abtn--danger {
+  background: var(--danger-fg);
+  color: #fff;
+}
+.abtn--danger:hover:not(:disabled) {
+  background: #b42318;
+  box-shadow: 0 8px 20px rgba(217, 45, 32, 0.32);
+  transform: translateY(-2px);
+}
+.abtn--danger:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.abtn--sm {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.abtn--lg {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 15px;
+}
+.abtn--block {
+  width: 100%;
+}
+/* Yuklanish holati */
+.abtn--loading {
+  color: transparent !important;
+  pointer-events: none;
+}
+.abtn--loading::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: admin-spin 0.7s linear infinite;
+}
+.abtn--outline.abtn--loading::before,
+.abtn--ghost.abtn--loading::before {
+  border-color: rgba(59, 129, 244, 0.25);
+  border-top-color: var(--blue);
+}
+@keyframes admin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Kvadrat amal tugmalari (jadval qatorlarida) */
+.admin-rowactions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-actionbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--gray-200);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease),
+    background var(--dur-2) var(--ease), transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+}
+.admin-actionbtn svg {
+  font-size: 17px;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.admin-actionbtn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.admin-actionbtn:active {
+  transform: translateY(0) scale(0.9);
+}
+.admin-actionbtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+.admin-actionbtn--edit:hover {
+  color: var(--blue);
+  border-color: var(--blue);
+  background: var(--blue-050);
+}
+.admin-actionbtn--edit:hover svg {
+  transform: rotate(-12deg) scale(1.08);
+}
+.admin-actionbtn--delete:hover {
+  color: var(--danger-fg);
+  border-color: #f7b9b4;
+  background: var(--danger-bg);
+}
+.admin-actionbtn--delete:hover svg {
+  transform: scale(1.12);
+}
+.admin-actionbtn--view:hover {
+  color: var(--gray-800);
+  border-color: var(--gray-300);
+  background: var(--gray-050);
+}
+.admin-actionbtn--view:hover svg {
+  transform: scale(1.12);
+}
+.admin-actionbtn--approve:hover {
+  color: var(--success-fg);
+  border-color: #9fd4c3;
+  background: var(--success-bg);
+}
+.admin-actionbtn--approve:hover svg {
+  transform: scale(1.14);
+}
+
+/* ---------------- Stat kartalari ---------------- */
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+}
+.admin-statcard {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 18px 20px;
+  overflow: hidden;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.admin-statcard::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), #7aa8ff);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-3) var(--ease);
+}
+.admin-statcard:hover {
+  border-color: #cfdcf6;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.admin-statcard:hover::before {
+  transform: scaleX(1);
+}
+.admin-statcard__value {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--gray-900);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-statcard__label {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+
+.admin-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.admin-stat:hover {
+  border-color: #cfdcf6;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.admin-stat__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.admin-stat:hover .admin-stat__icon {
+  transform: scale(1.06) rotate(-4deg);
+}
+.admin-stat__icon svg {
+  font-size: 25px;
+}
+.admin-stat__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.admin-stat__value {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--gray-900);
+  font-variant-numeric: tabular-nums;
+}
+.admin-stat__label {
+  font-size: 13px;
+  color: var(--gray-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ikki ustunli grid */
+.admin-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+.admin-panel-block {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 20px 22px;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.admin-panel-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.admin-panel-block__head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.admin-panel-block__head a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--blue);
+  text-decoration: none;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.admin-panel-block__head a:hover {
+  opacity: 0.75;
+}
+.admin-listrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.admin-listrow:last-child {
+  border-bottom: none;
+}
+.admin-listrow--action,
+.admin-stat--action {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-listrow--action {
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  transition: padding-left var(--dur-2) var(--ease), background var(--dur-2) var(--ease);
+}
+.admin-listrow--action:hover {
+  padding-left: 6px;
+}
+.admin-listrow--action:hover .admin-listrow__main strong {
+  color: var(--blue);
+}
+.admin-stat--action:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.admin-listrow__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.admin-listrow__main {
+  flex: 1;
+  min-width: 0;
+}
+.admin-listrow__main strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-800);
+  transition: color var(--dur-1) var(--ease);
+}
+.admin-listrow__main span {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.admin-listrow__meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-500);
+  white-space: nowrap;
+}
+@media (max-width: 1024px) {
+  .admin-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Karta gridi (guruhlar) */
+.admin-cardgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.admin-groupcard {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 20px;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease),
+    border-color var(--dur-2) var(--ease);
+}
+.admin-groupcard:hover {
+  border-color: #cfdcf6;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.admin-groupcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.admin-groupcard__badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+}
+.admin-groupcard h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.admin-groupcard__course {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.admin-groupcard__meta {
+  display: flex;
+  gap: 18px;
+  margin: 14px 0;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.admin-groupcard__meta b {
+  color: var(--gray-800);
+}
+.admin-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--gray-100);
+  overflow: hidden;
+}
+.admin-progress__bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), #6ea3ff);
+  transition: width 0.8s var(--ease-out);
+}
+.admin-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-bottom: 6px;
+}
+@media (max-width: 1024px) {
+  .admin-cardgrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .admin-cardgrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Sertifikat kartalari */
+.stud-cert {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  overflow: hidden;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: box-shadow var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
+}
+.stud-cert:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+.stud-cert__banner {
+  position: relative;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #3b81f4 0%, #2f6ce0 100%);
+}
+.stud-cert__banner svg {
+  font-size: 46px;
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+.stud-cert:hover .stud-cert__banner svg {
+  transform: scale(1.12) rotate(-6deg);
+}
+.stud-cert__banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1.5px);
+  background-size: 14px 14px;
+  opacity: 0.5;
+}
+.stud-cert__body {
+  padding: 18px 20px 20px;
+}
+.stud-cert__body h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.stud-cert__body .stud-cert__meta {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-bottom: 14px;
+}
+.stud-cert__id {
+  font-size: 12px;
+  color: var(--gray-400);
+}
+
+/* Umumiy panel */
+.admin-panel {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 40px;
+  color: var(--gray-500);
+}
+.admin-panel h2 {
+  margin: 0 0 8px;
+  color: var(--gray-800);
+}
+
+/* ---------------- Jadval kartasi ---------------- */
+.admin-card {
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  overflow: hidden;
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+  animation-delay: 60ms;
+}
+
+/* Toolbar: qidiruv + o'ngdagi boshqaruv */
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.admin-card > .admin-toolbar {
+  margin: 0;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.admin-searchbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  height: 46px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  box-shadow: var(--shadow-xs);
+  color: var(--gray-400);
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+.admin-searchbox:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-ring);
+}
+.admin-searchbox:focus-within > svg:first-child {
+  color: var(--blue);
+}
+.admin-searchbox > svg:first-child {
+  transition: color var(--dur-2) var(--ease);
+}
+.admin-searchbox input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--gray-800);
+}
+.admin-searchbox input::placeholder {
+  color: var(--gray-400);
+}
+.admin-searchbox__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gray-100);
+  color: var(--gray-500);
+  cursor: pointer;
+  animation: admin-pop-in var(--dur-2) var(--ease-spring) both;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.admin-searchbox__clear:hover {
+  background: var(--gray-200);
+  color: var(--gray-800);
+}
+.admin-searchbox__clear:active {
+  transform: scale(0.85);
+}
+.admin-searchbox__clear svg {
+  font-size: 15px;
+}
+.admin-toolbar__right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Qidiruv maydoni + «Izlash» tugmasi */
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.admin-search > .admin-searchbox {
+  /* Forma ichida `width:100%` o'lchamni yig'ib yuboradi — aniq eni beriladi. */
+  width: 380px;
+  flex: 0 1 380px;
+}
+
+/* ---------------- Jadval ---------------- */
+.admin-tablewrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+}
+.admin-tablewrap::-webkit-scrollbar {
+  height: 8px;
+}
+.admin-tablewrap::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 10px;
+}
+.admin-tablewrap::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+.cell-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cell-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: linear-gradient(135deg, #c7d2fe, #93b4ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.cell-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+tr:hover > td .cell-avatar {
+  transform: scale(1.08);
+}
+.cell-thumb {
+  width: 56px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+tr:hover > td .cell-thumb {
+  transform: scale(1.06);
+}
+.cell-thumb svg {
+  width: 24px;
+  height: 24px;
+}
+.cell-strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-800);
+}
+.cell-muted {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+
+/* Ustun sarlavhasi: saralash o'qi va filtr voronkasi */
+.admin-headcell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.admin-headcell--btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease);
+}
+.admin-headcell--btn:hover,
+.admin-headcell--btn.is-active {
+  color: var(--gray-900);
+}
+.admin-headcell--btn:focus-visible {
+  outline: none;
+  color: var(--blue);
+}
+.admin-sorticon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.admin-sorticon polygon {
+  fill: var(--gray-300);
+  transition: fill var(--dur-1) var(--ease);
+}
+.admin-headcell--btn:hover .admin-sorticon polygon {
+  fill: var(--gray-400);
+}
+.admin-sorticon--asc .admin-sorticon__up,
+.admin-sorticon--desc .admin-sorticon__down {
+  fill: var(--blue);
+}
+.admin-filterbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gray-300);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+}
+.admin-filterbtn svg {
+  font-size: 16px;
+}
+.admin-filterbtn:hover {
+  color: var(--gray-500);
+  background: var(--gray-100);
+}
+.admin-filterbtn.is-active {
+  color: var(--blue);
+  background: var(--blue-050);
+}
+.admin-filterbtn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+.admin-filterpop {
+  margin-top: 6px;
+}
+.admin-filterform {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.admin-filterform input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--gray-800);
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+.admin-filterform input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+.admin-filterlist {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+}
+.admin-filteropt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--gray-800);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), padding-left var(--dur-1) var(--ease);
+}
+.admin-filteropt:hover {
+  background: var(--gray-050);
+  padding-left: 15px;
+}
+.admin-filteropt.is-active {
+  color: var(--blue);
+  font-weight: 600;
+}
+.admin-filteropt svg {
+  font-size: 17px;
+}
+
+/* Holat chipi */
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.admin-chip:hover {
+  transform: translateY(-1px);
+}
+.admin-chip--success {
+  background: var(--success-bg);
+  color: var(--success-fg);
+}
+.admin-chip--error {
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+}
+.admin-chip--warning {
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+}
+.admin-chip--info {
+  background: var(--blue-050);
+  color: var(--blue-600);
+}
+.admin-chip--neutral {
+  background: var(--gray-100);
+  color: var(--gray-500);
+}
+
+/* ---------------- Pagination ---------------- */
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 2px;
+  font-size: 13px;
+  color: var(--gray-600);
+  flex-wrap: wrap;
+  animation: admin-fade-in var(--dur-3) var(--ease) both;
+}
+/* Karta ichida ishlatilsa — chegara bilan ajratamiz */
+.admin-card > .admin-pagination {
+  padding: 14px 16px;
+  border-top: 1px solid var(--gray-100);
+}
+.admin-card > .admin-pagination:first-child {
+  border-top: none;
+  border-bottom: 1px solid var(--gray-100);
+}
+.admin-pagination__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+.admin-xls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  margin-left: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.admin-xls:hover {
+  background: #e9f7ef;
+  color: #1a7f45;
+}
+.admin-xls:active {
+  transform: scale(0.96);
+}
+.admin-xls__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #21a366;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.admin-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.admin-perpage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  margin-right: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease);
+}
+.admin-perpage:hover {
+  background: var(--gray-100);
+}
+.admin-perpage svg {
+  font-size: 16px;
+  color: var(--gray-500);
+  transition: transform var(--dur-2) var(--ease);
+}
+.admin-perpage--open svg {
+  transform: rotate(180deg);
+}
+.admin-pagenum {
+  position: relative;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gray-600);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease),
+    box-shadow var(--dur-2) var(--ease);
+}
+.admin-pagenum:hover:not(:disabled):not(.is-active) {
+  background: var(--gray-100);
+  color: var(--gray-900);
+}
+.admin-pagenum:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.admin-pagenum:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+.admin-pagenum.is-active {
+  background: var(--surface);
+  border-color: var(--gray-200);
+  color: var(--gray-900);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+.admin-pagenum--nav {
+  min-width: auto;
+  padding: 0 14px;
+  border-color: var(--gray-200);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.admin-pagenum--nav:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+.admin-pagenum--dots {
+  cursor: default;
+  color: var(--gray-400);
+}
+.admin-pagenum--dots:hover {
+  background: none;
+}
+.admin-pagenum:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------------- Dialoglar ---------------- */
+.admin-dialog .MuiPaper-root {
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  /* Uzun formalar (mentor qo'shish) ekranga sig'masa — faqat tanasi
+     suriladi, sarlavha va «Saqlash» qatori joyida qoladi. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.admin-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.admin-dialog__head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.admin-dialog__head p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.admin-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+.admin-dialog__close:hover {
+  background: var(--gray-100);
+  color: var(--gray-900);
+  transform: rotate(90deg);
+}
+.admin-dialog__close:active {
+  transform: rotate(90deg) scale(0.9);
+}
+.admin-dialog__close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+.admin-dialog__body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  /* `min-height: 0` bo'lmasa flex bola qisqarmaydi va skroll ishlamaydi. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gray-300) transparent;
+}
+.admin-dialog__body::-webkit-scrollbar {
+  width: 8px;
+}
+.admin-dialog__body::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 10px;
+}
+.admin-dialog__body::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+.admin-dialog__foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 18px 24px 22px;
+  border-top: 1px solid var(--gray-100);
+}
+/* Ko'rish oynasi: avatar + «izoh / qiymat» juftliklari */
+.admin-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.admin-detail__user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 2px;
+}
+.admin-detail__avatar {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c7d2fe, #93b4ff);
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+.admin-detail__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.admin-detail__user h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.admin-detail__row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.admin-detail__label {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.admin-detail__value {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.admin-dialog__error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger-fg);
+  font-size: 13px;
+  animation: admin-fade-up var(--dur-2) var(--ease-out) both;
+}
+
+/* Maydon (label + input) */
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.admin-field > label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+.admin-field__control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+}
+.admin-field__control:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px var(--blue-ring);
+}
+.admin-field__control input,
+.admin-field__control textarea,
+.admin-field__control select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--gray-800);
+}
+/* Bloklangan maydon (telefon, email) — kulrang fon va "taqiqlangan" kursor. */
+.admin-field__control:has(input:disabled),
+.admin-field__control:has(textarea:disabled),
+.admin-field__control:has(select:disabled) {
+  background: var(--gray-100);
+  cursor: not-allowed;
+}
+.admin-field__control:has(input:disabled):focus-within {
+  border-color: var(--gray-200);
+  box-shadow: none;
+}
+.admin-field__control input:disabled,
+.admin-field__control textarea:disabled,
+.admin-field__control select:disabled {
+  color: var(--gray-500);
+  cursor: not-allowed;
+  /* Safari disabled maydonni o'zicha xiralashtiradi — rangni o'zimiz beramiz. */
+  -webkit-text-fill-color: var(--gray-500);
+  opacity: 1;
+}
+.admin-field__control textarea {
+  padding: 12px 0;
+  resize: vertical;
+}
+.admin-field__control select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23636c79' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right center;
+}
+.admin-field__control input::placeholder,
+.admin-field__control textarea::placeholder {
+  color: var(--gray-400);
+}
+.admin-field--textarea .admin-field__control {
+  height: auto;
+  align-items: flex-start;
+}
+.admin-field--error .admin-field__control {
+  border-color: #f04438;
+}
+.admin-field--error .admin-field__control:focus-within {
+  box-shadow: 0 0 0 4px rgba(240, 68, 56, 0.2);
+}
+.admin-field__hint {
+  font-size: 12.5px;
+  color: var(--gray-500);
+}
+.admin-field--error .admin-field__hint {
+  color: #f04438;
+  animation: admin-fade-up 0.2s var(--ease-out) both;
+}
+/* Belgilash ro'yxati — guruhga mentor/assistent biriktirish oynasida. */
+.admin-picklist {
+  max-height: 196px;
+  overflow-y: auto;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.admin-picklist__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease);
+}
+.admin-picklist__item + .admin-picklist__item {
+  border-top: 1px solid var(--gray-100);
+}
+.admin-picklist__item:hover {
+  background: var(--gray-100);
+}
+.admin-picklist__item input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.admin-picklist__empty {
+  margin: 0;
+  padding: 14px;
+  font-size: 13.5px;
+  color: var(--gray-500);
+}
+.admin-picklist__count {
+  margin-left: 8px;
+  font-weight: 500;
+  color: var(--gray-500);
+}
+
+/* Guruh formasidagi dars kunlari — bir nechta kun belgilanadi. */
+.admin-daypicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-daypicker__day {
+  min-width: 46px;
+  padding: 9px 10px;
+  border: 1px solid var(--gray-200);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--gray-600);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease);
+}
+.admin-daypicker__day:hover {
+  border-color: var(--gray-300);
+  background: var(--gray-050);
+}
+.admin-daypicker__day.is-active {
+  border-color: var(--blue);
+  background: var(--blue-050);
+  color: var(--blue-700);
+}
+.admin-daypicker__day:focus-visible {
+  outline: 3px solid var(--blue-ring);
+  outline-offset: 1px;
+}
+
+.admin-field__eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--gray-500);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.admin-field__eye:hover {
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+
+/* Tasdiqlash / natija dialogi */
+.admin-alert {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 34px 32px 28px;
+  text-align: center;
+}
+.admin-alert__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  color: #fff;
+  animation: admin-pop-in var(--dur-3) var(--ease-spring) both;
+}
+.admin-alert__icon svg {
+  font-size: 40px;
+}
+.admin-alert--danger .admin-alert__icon {
+  background: #e63946;
+  box-shadow: 0 0 0 14px #fdecec;
+  animation: admin-pop-in var(--dur-3) var(--ease-spring) both,
+    admin-pulse-ring 2.4s var(--ease) 0.4s infinite;
+}
+.admin-alert--success .admin-alert__icon {
+  background: #22c55e;
+  box-shadow: 0 0 0 14px #e8f8ee;
+  animation: admin-pop-in var(--dur-3) var(--ease-spring) both,
+    admin-pulse-ring-green 2.4s var(--ease) 0.4s infinite;
+}
+.admin-alert--info .admin-alert__icon {
+  background: var(--blue);
+  box-shadow: 0 0 0 14px var(--blue-050);
+}
+.admin-alert__check {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: admin-draw-check 0.45s var(--ease-out) 0.22s forwards;
+}
+.admin-alert__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gray-900);
+  line-height: 1.4;
+}
+.admin-alert__text {
+  margin: -12px 0 0;
+  font-size: 13.5px;
+  color: var(--gray-500);
+}
+.admin-alert__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+/* ---------------- Profil ---------------- */
+.admin-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+.admin-profile-card__avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #c7d2fe, #6f9bff);
+  color: #fff;
+  font-weight: 700;
+  font-size: 28px;
+}
+.admin-profile-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.admin-profile-card__meta {
+  flex: 1;
+  min-width: 0;
+}
+.admin-profile-card__meta h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.admin-profile-card__meta p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gray-500);
+}
+.admin-profile-card__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Chapdagi vertikal tablar (Profil dizayni) */
+.admin-sidetabs {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.admin-sidetabs__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.admin-sidetab {
+  position: relative;
+  padding: 14px 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-700);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease), transform var(--dur-1) var(--ease);
+}
+.admin-sidetab:hover {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--gray-900);
+}
+.admin-sidetab:active {
+  transform: scale(0.98);
+}
+.admin-sidetab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--blue-ring);
+}
+.admin-sidetab.is-active {
+  background: var(--surface);
+  color: var(--gray-900);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 860px) {
+  .admin-sidetabs {
+    grid-template-columns: 1fr;
+  }
+  .admin-sidetabs__nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--gray-200);
+  margin-bottom: 22px;
+}
+.admin-tab {
+  position: relative;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-500);
+  background: none;
+  border: none;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease);
+}
+.admin-tab::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform var(--dur-2) var(--ease);
+}
+.admin-tab:hover {
+  color: var(--gray-800);
+}
+.admin-tab.is-active {
+  color: var(--blue);
+}
+.admin-tab.is-active::after {
+  transform: scaleX(1);
+}
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  max-width: 720px;
+}
+.admin-form-grid .full {
+  grid-column: 1 / -1;
+}
+.admin-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+}
+.admin-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 560px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.admin-switch-row h4 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+.admin-switch-row p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+@media (max-width: 720px) {
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-profile-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* ---------------- Holatlar ---------------- */
+.admin-datastate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  color: var(--gray-500);
+  font-size: 14px;
+  animation: admin-fade-in var(--dur-2) var(--ease) both;
+}
+.admin-datastate--error {
+  color: #b42318;
+}
+.admin-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.admin-empty p {
+  margin: 0;
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--gray-500);
+}
+.admin-empty__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gray-100);
+  color: var(--gray-400);
+  animation: admin-pop-in var(--dur-3) var(--ease-spring) both;
+}
+.admin-empty__icon svg {
+  font-size: 28px;
+}
+
+/* Skeleton yuklanish */
+.admin-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+.admin-skel {
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--gray-100) 25%,
+    #f7f8fa 37%,
+    var(--gray-100) 63%
+  );
+  background-size: 300% 100%;
+  animation: admin-shimmer 1.35s ease-in-out infinite;
+}
+.admin-skel--head {
+  height: 38px;
+  background-color: var(--gray-050);
+}
+
+/* Mobil */
+.admin-topbar .admin-mobile-toggle {
+  display: none;
+}
+.admin-backdrop {
+  display: none;
+}
+@media (max-width: 1400px) {
+  .admin-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 1200px) {
+  .admin-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .admin-profile__name {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .admin-sidebar {
+    position: fixed;
+    z-index: 60;
+    transform: translateX(-100%);
+    transition: transform var(--dur-3) var(--ease);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.18);
+  }
+  .admin.admin--menu-open .admin-sidebar {
+    transform: translateX(0);
+  }
+  .admin-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(13, 16, 23, 0.45);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease);
+    border: 0;
+  }
+  .admin--menu-open .admin-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .admin-topbar .admin-mobile-toggle {
+    display: inline-flex;
+  }
+  .admin-topbar {
+    padding: 0 20px;
+  }
+  .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .admin-content {
+    padding: 8px 16px 32px;
+  }
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+  .admin-lang {
+    display: none;
+  }
+  .admin-pagehead {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-searchbox {
+    max-width: none;
+  }
+}
+
+/* Harakatni kamaytirish sozlamasiga hurmat */
+@media (prefers-reduced-motion: reduce) {
+  .admin *,
+  .admin *::before,
+  .admin *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+
+/* Topbardan rasm yuklashda chiqadigan xato. */
+.admin-topbar__error {
+  position: absolute;
+  right: 24px;
+  bottom: -22px;
+  font-size: 12px;
+  color: #d92d20;
+}
+
+/* ============ Mentorlar bo'limi (Mentors.png) ============ */
+
+/* Forma ichidagi ikki ustunli blok: qisqacha ma'lumot + ijtimoiy tarmoqlar */
+.admin-formgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 28px;
+}
+.admin-formgrid > section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.admin-formgrid__title {
+  margin: 6px 0 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gray-100);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+@media (max-width: 720px) {
+  .admin-formgrid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Maydon o'ng chekkasidagi tarmoq ikonkasi */
+.admin-field__adorn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gray-500);
+  flex-shrink: 0;
+}
+.admin-field__adorn svg {
+  font-size: 19px;
+}
+
+/* Jadvaldagi parol katakchasi */
+.cell-password {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  letter-spacing: 2px;
+  color: var(--gray-600);
+}
+.admin-actionbtn--ghost {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  background: transparent;
+}
+.admin-actionbtn--ghost:hover {
+  border-color: var(--gray-200);
+  background: var(--gray-050);
+  box-shadow: none;
+  transform: none;
+}
+
+/* Ko'rish oynasidagi bo'lim sarlavhalari */
+.admin-detail__section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gray-100);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.admin-detail__sub {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  color: var(--gray-500);
+}
+.admin-detail__more {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue);
+  cursor: pointer;
+}
+.admin-detail__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.admin-detail__edit {
+  margin-left: auto;
+}
+.admin-sociallink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--gray-050);
+  color: var(--gray-900);
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+.admin-sociallink:hover {
+  background: var(--gray-100);
+  transform: translateY(-2px);
+}
+.admin-sociallink svg {
+  font-size: 22px;
+}
+.admin-sociallink--text {
+  width: auto;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---- Mentor kurslari sahifasi ---- */
+.mentorbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 18px;
+}
+.mentorbar__avatar {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c7d2fe, #93b4ff);
+  color: #fff;
+  font-weight: 700;
+}
+.mentorbar__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.mentorbar h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.mentorbar p {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  color: var(--gray-500);
+}
+.mentorbar__rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.coursegrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+  gap: 20px;
+}
+.coursecard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--gray-200);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  transition: transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+  animation: admin-fade-up var(--dur-3) var(--ease-out) both;
+}
+.coursecard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+.coursecard__cover {
+  position: relative;
+  height: 150px;
+  background: var(--gray-100);
+}
+.coursecard__cover img,
+.coursecard__ph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.coursecard__ph {
+  background: linear-gradient(135deg, #dbe6ff, #b9ccff);
+}
+.coursecard__chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.coursecard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.coursecard__author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+.coursecard__avatar {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c7d2fe, #93b4ff);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.coursecard__avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.coursecard__fav {
+  margin-left: auto;
+  color: var(--gray-400);
+  font-size: 19px;
+}
+.coursecard h3 {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.coursecard p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--gray-500);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.coursecard__rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gray-100);
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.coursecard__price span {
+  display: block;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.coursecard__price strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+.coursecard__price em {
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+/* ---- Kurs «Batafsil» oynasi ---- */
+.cd-view__name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+.cd-view__banner {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.cd-view__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cd-view__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--gray-700, #475467);
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease);
+}
+.cd-view__file:hover {
+  background: var(--gray-100);
+}
+.cd-view__assistant {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Dizayndagi ikki ustunli ma'lumot to'ri. */
+.admin-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+@media (max-width: 600px) {
+  .admin-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Dars videolari ro'yxati (mentor paneli). */
+.mentor-videos {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mentor-videos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+}
+.mentor-videos a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--gray-900);
+  text-decoration: none;
+}
+.mentor-videos a:hover {
+  text-decoration: underline;
+}
+.mentor-videos span {
+  font-size: 12.5px;
+  color: var(--gray-500);
+}
+.admin-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--blue);
+  cursor: pointer;
+}
+.admin-link-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Jadval qatoridagi asosiy havola — matn rangini o'zgartirmaydi. */
+.admin-rowlink {
+  color: inherit;
+  text-decoration: none;
+}
+.admin-rowlink:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}

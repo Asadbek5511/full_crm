@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 26" width="40" height="26" role="img" aria-label="To'lov kartasi">
+  <rect width="40" height="26" rx="3" fill="#e6d7ab"/>
+  <rect y="3.5" width="40" height="6" fill="#141210"/>
+  <rect x="4" y="13" width="13" height="3" rx="1.2" fill="#7f93c4"/>
+  <rect x="30.5" y="13" width="5.5" height="3" rx="1.2" fill="#a8975f"/>
+  <g fill="#cbb987">
+    <rect x="4" y="19" width="4.5" height="2.6" rx="1"/>
+    <rect x="10" y="19" width="4.5" height="2.6" rx="1"/>
+    <rect x="16" y="19" width="4.5" height="2.6" rx="1"/>
+    <rect x="22" y="19" width="4.5" height="2.6" rx="1"/>
+  </g>
+</svg>

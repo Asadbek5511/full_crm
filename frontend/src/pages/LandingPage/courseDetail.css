@@ -1,0 +1,730 @@
+/* ============ IT Live Academy — Kurs sahifasi (/courses/:slug) ============ */
+/* Ranglar `.lp` tokenlaridan olinadi, shuning uchun tungi rejim avtomatik ishlaydi. */
+
+/* ---- Ko‘k banner ---- */
+.cd-hero {
+  background: linear-gradient(120deg, #2f74f0 0%, #3b81f4 55%, #4a8bf7 100%);
+  color: #fff;
+  padding-block: 48px 96px;
+}
+.cd-hero__text {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cd-hero__text h1 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.cd-hero__text p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.cd-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.cd-hero__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- Ikki ustunli tana; yon panel bannerga chiqib turadi ---- */
+.cd-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: 28px;
+  padding-bottom: 80px;
+}
+.cd-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 32px;
+}
+.cd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Banner ichiga ko‘tarilib, uning ustida turadi. */
+  margin-top: -72px;
+  position: sticky;
+  top: 104px;
+}
+
+/* ---- Dastur akkordeoni ---- */
+.cd-acc {
+  background: var(--surface-2);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cd-acc__item + .cd-acc__item {
+  border-top: 1px solid var(--gray-200);
+}
+.cd-acc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-800);
+  text-align: left;
+  cursor: pointer;
+}
+.cd-acc__head:hover {
+  color: var(--blue);
+}
+.cd-acc__caret {
+  flex-shrink: 0;
+  color: var(--gray-500);
+  transition: transform 0.2s ease;
+}
+.cd-acc__item--open .cd-acc__caret {
+  transform: rotate(180deg);
+}
+.cd-acc__lessons {
+  margin: 0;
+  padding: 0 20px 8px;
+  list-style: none;
+}
+.cd-lesson {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.cd-lesson__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gray-100);
+  color: var(--gray-500);
+}
+.cd-lesson__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--gray-700);
+}
+.cd-lesson__time {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+/* ---- Izohlar ---- */
+.cd-comments {
+  padding: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+}
+.cd-comments h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.cd-comments__form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gray-200);
+}
+.cd-comments__form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--gray-800);
+}
+.cd-comments__form input::placeholder {
+  color: var(--gray-500);
+}
+.cd-comments__form input:focus {
+  outline: none;
+}
+.cd-comments__form .MuiIconButton-root {
+  color: var(--gray-500);
+}
+.cd-comments__form .MuiIconButton-root:hover {
+  color: var(--blue);
+}
+.cd-comments__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cd-comment {
+  display: flex;
+  gap: 12px;
+  padding-top: 16px;
+}
+.cd-comment + .cd-comment {
+  margin-top: 4px;
+}
+.cd-comment__body {
+  min-width: 0;
+}
+.cd-comment__body strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.cd-comment__body p {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--gray-600);
+}
+.cd-comment__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.cd-comment__actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--gray-500);
+  cursor: pointer;
+}
+.cd-comment__actions button:hover {
+  color: var(--blue);
+}
+.cd-comment__actions button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.cd-comment__actions button:disabled:hover {
+  color: var(--gray-500);
+}
+.cd-comment__date {
+  font-size: 12px;
+  color: var(--gray-400, var(--gray-500));
+}
+
+/* ---- Izohga javoblar ---- */
+.cd-comment__replies {
+  margin: 12px 0 0;
+  padding: 0 0 0 16px;
+  list-style: none;
+  border-left: 2px solid var(--gray-200);
+}
+.cd-comment__replies .cd-comment {
+  padding-top: 12px;
+}
+
+/* ---- Izoh formasi holatlari ---- */
+.cd-comments__hint {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: var(--gray-600);
+}
+.cd-comments__hint a {
+  color: var(--blue);
+  font-weight: 600;
+}
+.cd-comments__error {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #d92d20;
+}
+
+/* ---- Bo'lim sarlavhasidagi qo'shimcha ma'lumot ---- */
+.cd-acc__meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--gray-500);
+}
+
+/* ---- Avatarlar (haqiqiy rasm ulanmaguncha o‘rin egallaydi) ---- */
+.cd-avatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #c7d2fe, #93b4ff);
+}
+.cd-avatar--lg {
+  width: 48px;
+  height: 48px;
+}
+
+/* ---- Yon paneldagi kartalar ---- */
+.cd-card {
+  background: var(--surface-2);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.cd-card__thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  overflow: hidden;
+}
+.cd-card__thumb::after {
+  content: '';
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -70px;
+  top: -80px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+}
+.cd-card__logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+}
+.cd-card__logo svg {
+  width: 48px;
+  height: 48px;
+}
+.cd-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+.cd-card__price {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.cd-card__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--gray-500);
+}
+.cd-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--gray-500);
+}
+.cd-buy {
+  margin-top: 6px;
+  padding: 11px 16px;
+  background: var(--gray-100);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.cd-buy:hover {
+  background: var(--gray-200);
+}
+
+/* ---- Mentor kartasi ---- */
+.cd-mentor {
+  padding: 20px;
+}
+.cd-mentor__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cd-mentor__head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cd-mentor__head strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.cd-mentor__role {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+.cd-mentor__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--gray-500);
+}
+.cd-mentor__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+.cd-mentor__stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cd-mentor__stats strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gray-800);
+}
+.cd-mentor__stats span {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+/* ---- Kurs topilmagan holati ---- */
+.cd-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 80px 120px;
+  color: var(--gray-800);
+}
+
+@media (max-width: 1000px) {
+  .cd-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cd-side {
+    order: -1;
+    margin-top: -72px;
+    position: static;
+  }
+  .cd-main {
+    padding-top: 8px;
+  }
+}
+
+/* Backenddan kelgan kurs rasmi / matnli o'rinbosar */
+.cd-card__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cd-card__logo--text {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1c232c;
+  text-transform: uppercase;
+}
+
+/* ============ Sotib olish oynasi (Landing.png, 4-ustun) ============ */
+/* Dialog portal orqali `.lp` tashqarisida chiqadi — tokenlar shu yerda. */
+.pd .MuiPaper-root {
+  --pd-surface: #ffffff;
+  --pd-field: #f1f2f4;
+  --pd-text: #101828;
+  --pd-muted: #636c79;
+  --pd-line: #e6e8eb;
+  --pd-blue: #4a87f5;
+
+  width: 375px;
+  max-width: calc(100vw - 32px);
+  margin: 16px;
+  border-radius: 16px;
+  background: var(--pd-surface);
+  box-shadow: 0 24px 60px rgba(16, 24, 40, 0.22);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--pd-text);
+}
+.pd.lp--dark .MuiPaper-root {
+  --pd-surface: #1c232c;
+  --pd-field: #10161f;
+  --pd-text: #f8fafc;
+  --pd-muted: #98a2b3;
+  --pd-line: #2a3340;
+}
+.pd__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 24px 24px;
+}
+.pd__body--center {
+  align-items: center;
+  text-align: center;
+}
+.pd__title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--pd-text);
+}
+.pd__hint {
+  margin: -4px 0 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--pd-muted);
+}
+.pd__hint strong {
+  color: var(--pd-text);
+  font-weight: 600;
+}
+.pd__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pd-text);
+}
+.pd__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pd__input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--pd-field);
+  font: inherit;
+  font-size: 15px;
+  color: var(--pd-text);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.pd__input--block {
+  width: 100%;
+}
+.pd__input::placeholder {
+  color: var(--pd-muted);
+}
+.pd__input:focus {
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(74, 135, 245, 0.2);
+}
+/* Hali ochilmagan maydon (kod so'ralmaguncha) yoki qulflangan karta ma'lumotlari. */
+.pd__input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.pd__arrow,
+.pd__refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+}
+.pd__arrow {
+  background: var(--pd-blue);
+  color: #fff;
+}
+.pd__arrow:hover:not(:disabled) {
+  background: #3b78ea;
+}
+.pd__refresh {
+  background: var(--pd-field);
+  color: #12b76a;
+}
+.pd__arrow:active:not(:disabled),
+.pd__refresh:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.pd__arrow:disabled,
+.pd__refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pd__primary {
+  margin-top: 4px;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pd-blue);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+}
+.pd__primary:hover:not(:disabled) {
+  background: #3b78ea;
+}
+.pd__primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.pd__primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.pd__link {
+  align-self: center;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--pd-blue);
+  cursor: pointer;
+}
+.pd__timer {
+  margin: 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--pd-muted);
+}
+.pd__error {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: rgba(240, 68, 56, 0.1);
+  font-size: 13.5px;
+  color: #d92d20;
+}
+
+/* ---- Tasdiqlash kodi katakchalari ---- */
+.pd-code {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.pd-code input {
+  width: 46px;
+  height: 46px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--pd-field);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--pd-text);
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.pd-code input::placeholder {
+  color: var(--pd-muted);
+  font-weight: 400;
+}
+.pd-code input:focus {
+  border-color: var(--pd-blue);
+  box-shadow: 0 0 0 3px rgba(74, 135, 245, 0.2);
+}
+
+/* ---- To'lov turi kartalari ---- */
+.pd__methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pd__method {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--pd-line);
+  border-radius: 12px;
+  background: var(--pd-surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.pd__method--single {
+  cursor: default;
+}
+.pd__method:hover {
+  border-color: #c9d3e0;
+}
+.pd__method.is-active {
+  border-color: var(--pd-blue);
+}
+.pd__method img {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+  align-self: flex-start;
+}
+.pd__method__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pd-text);
+}
+.pd__radio {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1.5px solid #c2c8d0;
+  border-radius: 50%;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.pd__method.is-active .pd__radio {
+  border-color: var(--pd-blue);
+  border-width: 5px;
+}
+
+/* ---- «Tabriklaymiz» ---- */
+.pd__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #12b76a;
+  box-shadow: 0 0 0 12px rgba(18, 183, 106, 0.12);
+  margin-bottom: 8px;
+}

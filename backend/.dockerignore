@@ -1,0 +1,29 @@
+# Build kontekstini kichik va takrorlanuvchan saqlaymiz.
+node_modules
+dist
+build
+coverage
+.nyc_output
+
+# Maxfiy ma'lumotlar image'ga tushmasin — barchasi runtime env orqali beriladi.
+.env
+.env.*
+!.env.example
+
+# Yuklangan fayllar image'da emas, volume'da yashaydi.
+src/uploads/*
+!src/uploads/.gitkeep
+
+.git
+.gitignore
+.vscode
+.idea
+*.log
+logs
+npm-debug.log*
+Dockerfile
+.dockerignore
+README.md
+eslint.config.mjs
+.prettierrc
+test

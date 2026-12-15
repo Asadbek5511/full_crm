@@ -1,0 +1,195 @@
+/* ============ IT Live Academy — Bog‘lanish sahifasi (/contact) ============
+   O‘lchamlar Figma SVG eksportidan olingan (1920px kenglikda).
+   Ranglar `.lp` tokenlaridan, shuning uchun kunduzgi/tungi rejim avtomatik ishlaydi. */
+
+/* ---- Yuqori sarlavha ---- */
+.ct-hero {
+  padding-block: 96px 48px;
+}
+.ct-eyebrow {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.ct-title {
+  margin: 0;
+  max-width: 720px;
+  font-size: 36px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.ct-body {
+  padding-bottom: 96px;
+}
+
+/* ---- Uchta ma’lumot kartasi ---- */
+.ct-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.ct-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 182px;
+  padding: 24px;
+  background: var(--surface-2);
+  /* Dizaynda chegara yo‘q, lekin kunduzgi rejimda oq fonda karta ko‘rinmay qoladi. */
+  border: 1px solid var(--gray-200);
+}
+.ct-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+}
+.ct-card__title {
+  margin: 28px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gray-900);
+}
+.ct-card__value {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: var(--gray-500);
+  text-decoration: none;
+}
+a.ct-card__value:hover {
+  color: var(--blue);
+}
+
+/* ---- Forma kartasi ---- */
+.ct-form-card {
+  margin-top: 52px;
+  padding: 50px 0 96px;
+  background: var(--surface-2);
+  border: 1px solid var(--gray-200);
+}
+.ct-form-card__head {
+  margin-bottom: 58px;
+  text-align: center;
+}
+.ct-form-card__head .ct-title {
+  max-width: none;
+}
+
+.ct-form {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding-inline: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.ct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ct-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gray-800);
+}
+
+/* ---- Maydonlar ---- */
+.ct-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--gray-900);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.ct-input::placeholder {
+  color: var(--gray-500);
+}
+.ct-input:focus {
+  border-color: var(--blue);
+}
+.ct-textarea {
+  height: 128px;
+  padding: 14px 16px;
+  resize: vertical;
+  line-height: 24px;
+}
+
+/* Telefon maydoni: chapda mamlakat kodi tanlagichi */
+.ct-phone {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.ct-phone__code {
+  position: absolute;
+  left: 1px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding: 0 12px 0 16px;
+  border-right: 1px solid var(--gray-300);
+  border-radius: 8px 0 0 8px;
+  font-size: 16px;
+  color: var(--gray-500);
+  pointer-events: none;
+}
+.ct-input--phone {
+  padding-left: 86px;
+}
+
+.ct-sent {
+  margin: 0;
+  font-size: 14px;
+  color: #26bf56;
+}
+
+.ct-submit {
+  height: 48px;
+  margin-top: 4px;
+  background: var(--blue);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.ct-submit:hover {
+  background: #2f6ce0;
+}
+
+@media (max-width: 1000px) {
+  .ct-cards {
+    grid-template-columns: 1fr;
+  }
+  .ct-hero {
+    padding-block: 56px 32px;
+  }
+  .ct-title {
+    font-size: 28px;
+  }
+  .ct-form-card {
+    padding-block: 40px 56px;
+  }
+  .ct-form-card__head {
+    margin-bottom: 36px;
+  }
+}

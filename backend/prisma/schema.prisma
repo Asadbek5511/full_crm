@@ -1,0 +1,683 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Roles {
+  TEACHER
+  STUDENT
+  ADMIN
+  SUPERADMIN
+  ASSISTANT
+}
+
+/// Kurs darajasi — dizayndagi "Darajasi" ustuni.
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+  CANCELLED
+}
+
+enum PaymentMethod {
+  PAYME
+  CLICK
+  UZCARD
+  CASH
+}
+
+enum WeekDays {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+  FREEZE
+  COMPLETED
+}
+
+enum HomeworkStatus {
+  RENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+}
+
+enum ReactionType {
+  LIKE
+  DISLIKE
+}
+
+model User {
+  id         Int      @id @default(autoincrement())
+  fullname   String
+  email      String   @unique
+  contact    String   @unique
+  password   String
+  address    String
+  photo      String
+  role       Roles    @default(ADMIN)
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  groups Group[]
+
+  lessons Lesson[]
+
+  homework Homework[]
+
+  homeworkResults HomeworkResult[]
+
+  lessonVideos lessonVideo[]
+}
+
+model Teacher {
+  id         Int      @id @default(autoincrement())
+  fullname   String
+  email      String   @unique
+  contact    String   @unique
+  password   String
+  address    String
+  photo      String
+  role       Roles    @default(TEACHER)
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  /// Admin panelidagi "Mentor haqida qisqacha ma'lumot" bloki.
+  experience String?
+  profession String?
+  website    String?
+  bio        String?
+
+  /// "Ijtimoiy tarmoqlar" bloki — to'liq havola saqlanadi.
+  facebook  String?
+  telegram  String?
+  linkedin  String?
+  instagram String?
+  github    String?
+  portfolio String?
+
+  teacherGroups TeacherGroup[]
+
+  lessons Lesson[]
+
+  homework Homework[]
+
+  homeworkResults HomeworkResult[]
+
+  lessonVideos lessonVideo[]
+
+  ratings Rating[]
+
+  courses Course[]
+}
+
+model Student {
+  id         Int      @id @default(autoincrement())
+  fullname   String
+  email      String   @unique
+  contact    String   @unique
+  password   String
+  address    String
+  photo      String
+  role       Roles    @default(STUDENT)
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  /// Profildagi "Bildirishnomalar" bo'limi shu uchta bayroqni boshqaradi.
+  notify_lessons  Boolean @default(true)
+  notify_homework Boolean @default(true)
+  notify_grades   Boolean @default(false)
+
+  studentGroups StudentGroup[]
+
+  attendances Attendance[]
+
+  homeworkResponseStudents HomeworkResponseStudent[]
+
+  ratings Rating[]
+
+  courseLessonRatings CourseLessonRating[]
+
+  payments Payment[]
+
+  certificates Certificate[]
+
+  comments Comment[]
+
+  commentReactions CommentReaction[]
+
+  favorites Favorite[]
+
+  testResults TestResult[]
+}
+
+model Course {
+  id             Int         @id @default(autoincrement())
+  name           String      @unique
+  description    String?
+  photo          String?
+  price          Decimal
+  duration_month Int
+  duration_hours Int
+  /// Kurs tanishtiruv videosi (fayl nomi).
+  intro_video    String?
+  level          CourseLevel @default(BEGINNER)
+  categoryId     Int?
+  /// Kursni olib boradigan mentor — kurs kartasida shu ko'rinadi.
+  teacherId      Int?
+  /// Kursga biriktirilgan assistent.
+  assistantId    Int?
+  status         Status      @default(ACTIVE)
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  category  Category?  @relation(fields: [categoryId], references: [id])
+  teacher   Teacher?   @relation(fields: [teacherId], references: [id])
+  assistant Assistant? @relation(fields: [assistantId], references: [id])
+
+  groups Group[]
+
+  sections Section[]
+
+  payments Payment[]
+
+  certificates Certificate[]
+
+  comments Comment[]
+
+  favorites Favorite[]
+
+  @@index([categoryId])
+  @@index([teacherId])
+  @@index([assistantId])
+}
+
+model Room {
+  id         Int      @id @default(autoincrement())
+  name       String   @unique
+  capacity   Int
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  groups Group[]
+}
+
+model Group {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique
+  week_days  WeekDays[]
+  start_time String
+  start_date DateTime
+  courseId   Int
+  roomId     Int
+  userId     Int
+  status     Status     @default(ACTIVE)
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id])
+  room   Room   @relation(fields: [roomId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  studentGroups StudentGroup[]
+
+  teacherGroups TeacherGroup[]
+
+  assistantGroups AssistantGroup[]
+
+  lessons Lesson[]
+
+  @@index([courseId])
+  @@index([roomId])
+}
+
+model StudentGroup {
+  id         Int      @id @default(autoincrement())
+  groupId    Int
+  studentId  Int
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  group   Group   @relation(fields: [groupId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+
+  @@index([groupId])
+  @@index([studentId])
+}
+
+model TeacherGroup {
+  id         Int      @id @default(autoincrement())
+  groupId    Int
+  teacherId  Int
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  group   Group   @relation(fields: [groupId], references: [id])
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+
+  @@index([groupId])
+  @@index([teacherId])
+}
+
+/// Assistent guruhga shu jadval orqali biriktiriladi — `TeacherGroup` bilan bir xil.
+model AssistantGroup {
+  id          Int      @id @default(autoincrement())
+  groupId     Int
+  assistantId Int
+  status      Status   @default(ACTIVE)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  group     Group     @relation(fields: [groupId], references: [id])
+  assistant Assistant @relation(fields: [assistantId], references: [id])
+
+  @@unique([groupId, assistantId])
+}
+
+model Lesson {
+  id         Int      @id @default(autoincrement())
+  groupId    Int
+  teacherId  Int?
+  userId     Int?
+  sectionId  Int?
+  topic      String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  group   Group    @relation(fields: [groupId], references: [id])
+  teacher Teacher? @relation(fields: [teacherId], references: [id])
+  user    User?    @relation(fields: [userId], references: [id])
+  section Section? @relation(fields: [sectionId], references: [id])
+
+  attendances Attendance[]
+
+  homework Homework[]
+
+  lessonVideos lessonVideo[]
+
+  ratings Rating[]
+
+  @@index([groupId])
+  @@index([teacherId])
+  @@index([sectionId])
+}
+
+model Attendance {
+  id         Int              @id @default(autoincrement())
+  lessonId   Int
+  studentId  Int
+  status     AttendanceStatus @default(PRESENT)
+  created_at DateTime         @default(now())
+  updated_at DateTime         @updatedAt
+
+  lesson  Lesson  @relation(fields: [lessonId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+
+  // Bitta darsda bitta o'quvchi — bitta belgi (davomat qayta saqlansa yangilanadi).
+  @@unique([lessonId, studentId])
+  @@index([lessonId])
+  @@index([studentId])
+}
+
+model Homework {
+  id          Int      @id @default(autoincrement())
+  lessonId    Int
+  teacherId   Int?
+  userId      Int?
+  description String
+  /// Uyga vazifa videosi (fayl nomi). Dars videosi alohida — `lessonVideo`.
+  video       String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  lesson  Lesson   @relation(fields: [lessonId], references: [id])
+  teacher Teacher? @relation(fields: [teacherId], references: [id])
+  user    User?    @relation(fields: [userId], references: [id])
+
+  homeworkResponseStudents HomeworkResponseStudent[]
+
+  @@index([lessonId])
+}
+
+model HomeworkResponseStudent {
+  id             Int            @id @default(autoincrement())
+  studentId      Int
+  homeworkId     Int
+  description    String
+  file           String?
+  homeworkStatus HomeworkStatus @default(RENDING)
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @updatedAt
+
+  student  Student  @relation(fields: [studentId], references: [id])
+  homework Homework @relation(fields: [homeworkId], references: [id])
+
+  homeworkResults HomeworkResult[]
+
+  @@index([homeworkId])
+  @@index([studentId])
+}
+
+model HomeworkResult {
+  id                        Int            @id @default(autoincrement())
+  homeworkResponseStudentId Int
+  teacherId                 Int?
+  userId                    Int?
+  grade                     Int
+  description               String
+  file                      String?
+  homeworkStatus            HomeworkStatus
+  created_at                DateTime       @default(now())
+  updated_at                DateTime       @updatedAt
+
+  homeworkResponseStudent HomeworkResponseStudent? @relation(fields: [homeworkResponseStudentId], references: [id])
+  teacher                 Teacher?                 @relation(fields: [teacherId], references: [id])
+  user                    User?                    @relation(fields: [userId], references: [id])
+
+  @@index([homeworkResponseStudentId])
+}
+
+model lessonVideo {
+  id         Int      @id @default(autoincrement())
+  lessonId   Int
+  fiel_name  String
+  file       String
+  teacherId  Int?
+  userId     Int?
+  size       Decimal
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  teacher Teacher? @relation(fields: [teacherId], references: [id])
+  user    User?    @relation(fields: [userId], references: [id])
+  lesson  Lesson   @relation(fields: [lessonId], references: [id])
+
+  @@index([lessonId])
+}
+
+model Rating {
+  id          Int      @id @default(autoincrement())
+  lessonId    Int
+  teacherId   Int
+  studentId   Int
+  grade       Int
+  description String
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+  lesson  Lesson  @relation(fields: [lessonId], references: [id])
+
+  @@index([lessonId])
+  @@index([studentId])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  status      Status   @default(ACTIVE)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  courses Course[]
+}
+
+model Section {
+  id         Int      @id @default(autoincrement())
+  name       String
+  position   Int      @default(0)
+  courseId   Int
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  lessons Lesson[]
+
+  courseLessons CourseLesson[]
+
+  testResults TestResult[]
+
+  @@index([courseId])
+}
+
+/// Kursning video darsi — guruh jadvalidagi `Lesson` dan farqli, bu sotib
+/// olingan kursni tomosha qilish uchun. Bo'lim (`Section`) = modul.
+model CourseLesson {
+  id               Int      @id @default(autoincrement())
+  sectionId        Int
+  title            String
+  description      String?
+  video_url        String
+  poster           String?
+  duration_minutes Int      @default(0)
+  position         Int      @default(0)
+  status           Status   @default(ACTIVE)
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  materials CourseLessonMaterial[]
+
+  ratings CourseLessonRating[]
+
+  questions Question[]
+
+  @@index([sectionId])
+}
+
+/// Dars materiallari (pdf, slayd va h.k.) — "Materiallar" bo'limi shundan.
+model CourseLessonMaterial {
+  id         Int      @id @default(autoincrement())
+  lessonId   Int
+  name       String
+  file       String
+  size       String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  lesson CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+/// O'quvchining darsga bergan bahosi — bitta o'quvchi bitta darsni bir marta
+/// baholaydi, qayta baholasa yangilanadi (upsert).
+model CourseLessonRating {
+  id         Int      @id @default(autoincrement())
+  lessonId   Int
+  studentId  Int
+  grade      Int
+  comment    String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  lesson  CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  student Student      @relation(fields: [studentId], references: [id])
+
+  @@unique([lessonId, studentId])
+  @@index([lessonId])
+}
+
+model Assistant {
+  id         Int      @id @default(autoincrement())
+  fullname   String
+  email      String   @unique
+  contact    String   @unique
+  password   String
+  address    String   @default("")
+  photo      String   @default("")
+  role       Roles    @default(ASSISTANT)
+  status     Status   @default(ACTIVE)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  assistantGroups AssistantGroup[]
+
+  courses Course[]
+}
+
+model Payment {
+  id             Int            @id @default(autoincrement())
+  studentId      Int
+  courseId       Int
+  amount         Decimal
+  method         PaymentMethod?
+  status         PaymentStatus  @default(PENDING)
+  /// Payme/Click/UZCARD tranzaksiya raqami — to'lov tasdiqlanganda yoziladi.
+  transaction_id String?
+  paid_at        DateTime?
+  created_at     DateTime       @default(now())
+  updated_at     DateTime       @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id])
+  course  Course  @relation(fields: [courseId], references: [id])
+
+  @@index([studentId])
+  @@index([courseId])
+  @@index([status])
+}
+
+model Certificate {
+  id         Int      @id @default(autoincrement())
+  studentId  Int
+  courseId   Int
+  number     String   @unique
+  issued_at  DateTime @default(now())
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id])
+  course  Course  @relation(fields: [courseId], references: [id])
+
+  @@index([studentId])
+  @@index([courseId])
+}
+
+/// Kurs sahifasidagi izoh. `parentId` to'ldirilgan bo'lsa — bu boshqa izohga javob.
+model Comment {
+  id         Int      @id @default(autoincrement())
+  courseId   Int
+  studentId  Int
+  parentId   Int?
+  text       String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  course  Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  student Student   @relation(fields: [studentId], references: [id])
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentReplies")
+
+  reactions CommentReaction[]
+
+  @@index([courseId])
+  @@index([studentId])
+  @@index([parentId])
+}
+
+/// Izohga qo'yilgan like/dislike — bitta o'quvchi bitta izohga bir marta.
+model CommentReaction {
+  id         Int          @id @default(autoincrement())
+  commentId  Int
+  studentId  Int
+  type       ReactionType
+  created_at DateTime     @default(now())
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id])
+
+  @@unique([commentId, studentId])
+  @@index([commentId])
+  @@index([studentId])
+}
+
+/// "Sevimli kurslar" — o'quvchi kursni belgilab qo'yadi.
+model Favorite {
+  id         Int      @id @default(autoincrement())
+  studentId  Int
+  courseId   Int
+  created_at DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id])
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@index([studentId])
+  @@index([courseId])
+}
+
+/// Video darsga biriktirilgan test savoli.
+model Question {
+  id             Int      @id @default(autoincrement())
+  courseLessonId Int
+  text           String
+  order          Int      @default(0)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  courseLesson CourseLesson @relation(fields: [courseLessonId], references: [id], onDelete: Cascade)
+
+  options QuestionOption[]
+}
+
+/// Savol varianti. Bittasida `is_correct = true` bo'ladi.
+model QuestionOption {
+  id         Int     @id @default(autoincrement())
+  questionId Int
+  text       String
+  is_correct Boolean @default(false)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+/// Bo'lim (modul) imtihoni natijasi — qayta topshirilsa yangilanadi.
+model TestResult {
+  id                 Int      @id @default(autoincrement())
+  studentId          Int
+  sectionId          Int
+  correct_count      Int      @default(0)
+  incorrect_count    Int      @default(0)
+  passed             Boolean  @default(false)
+  time_spent_seconds Int      @default(0)
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id])
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, sectionId])
+  @@index([studentId])
+  @@index([sectionId])
+}

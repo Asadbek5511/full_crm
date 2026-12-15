@@ -1,0 +1,160 @@
+# IT Live Academy — to'liq production stack (backend + frontend bitta joyda).
+#
+#   web       nginx: SPA + /api uchun reverse proxy (yagona ochiq port)
+#   backend   NestJS API
+#   migrator  bir martalik `prisma migrate deploy`
+#   db        PostgreSQL (tashqariga chiqarilmagan)
+#   redis     OTP kodlari uchun (tashqariga chiqarilmagan)
+#
+# Bu fayl loyiha ildizida turadi — ikkala build konteksti (`./backend` va
+# `./frontend`) shu yerdan ko'rinadi.
+#
+# Ishga tushirish:  docker compose --env-file .env.docker up -d --build
+
+name: itlive
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-itlive}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env.docker da ko'rsatilishi shart}
+      POSTGRES_DB: ${POSTGRES_DB:-itlive}
+      # Buyruq satridagi psql/pg_isready uchun standart qiymatlar.
+      PGUSER: ${POSTGRES_USER:-itlive}
+      PGDATABASE: ${POSTGRES_DB:-itlive}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [data]
+    logging: *default-logging
+    # Baza faqat ichki tarmoqda. Debug uchun vaqtincha kerak bo'lsa:
+    # ports:
+    #   - "127.0.0.1:5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # OTP kodlari 120 soniya yashaydi — diskka yozishning hojati yo'q.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "volatile-ttl"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks: [data]
+    logging: *default-logging
+
+  # Migratsiyalar alohida, bir martalik konteynerda ishlaydi va tugagach
+  # o'chadi. Shu tufayli backend bir nechta nusxada ko'tarilsa ham
+  # `migrate deploy` bitta joyda, bitta marta bajariladi.
+  migrator:
+    build:
+      context: ./backend
+      target: migrator
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-itlive}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-itlive}?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+    networks: [data]
+    logging: *default-logging
+
+  backend:
+    build:
+      context: ./backend
+      target: runner
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+
+      # Manzillar — servis nomlari orqali (localhost emas).
+      DATABASE_URL: postgresql://${POSTGRES_USER:-itlive}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-itlive}?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET .env.docker da ko'rsatilishi shart}
+      CORS_ORIGINS: ${APP_ORIGIN:-http://localhost:8080}
+      APP_RETURN_URL: ${APP_ORIGIN:-http://localhost:8080}/student/my-courses
+
+      # Superadmin seeder (backend/src/common/seeders) shu nomlarni o'qiydi.
+      NAME: ${SUPERADMIN_NAME:?SUPERADMIN_NAME kerak}
+      CONTACT: ${SUPERADMIN_CONTACT:?SUPERADMIN_CONTACT kerak}
+      USER_EMAIL: ${SUPERADMIN_EMAIL:?SUPERADMIN_EMAIL kerak}
+      PASSWORD: ${SUPERADMIN_PASSWORD:?SUPERADMIN_PASSWORD kerak}
+
+      # Gmail app password (parolni tiklash xatlari).
+      USER_PASS: ${SMTP_APP_PASSWORD:-}
+
+      # SMS (Eskiz) — bo'sh bo'lsa SMS yuborish 503 qaytaradi.
+      ESKIZ_EMAIL: ${ESKIZ_EMAIL:-}
+      ESKIZ_PASSWORD: ${ESKIZ_PASSWORD:-}
+      ESKIZ_SENDER: ${ESKIZ_SENDER:-4546}
+
+      # To'lov provayderlari.
+      PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
+      PAYME_MERCHANT_KEY: ${PAYME_MERCHANT_KEY:-}
+      CLICK_SERVICE_ID: ${CLICK_SERVICE_ID:-}
+      CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
+      CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
+
+      THROTTLE_TTL: ${THROTTLE_TTL:-60000}
+      THROTTLE_LIMIT: ${THROTTLE_LIMIT:-300}
+    volumes:
+      - uploads:/app/src/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    networks: [data, web]
+    logging: *default-logging
+    # Port ochilmaydi — API'ga faqat nginx orqali kiriladi.
+    expose:
+      - "3001"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Nisbiy manzil: brauzer so'rovi shu nginx'ga tushadi va backend'ga
+        # uzatiladi. Backend boshqa domenda tursa, to'liq URL bering.
+        VITE_API_URL: ${PUBLIC_API_URL:-/api/v1}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      # Videolarni Node emas, nginx uzatadi (Range/206 tez ishlaydi).
+      - uploads:/var/www/uploads:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [web]
+    logging: *default-logging
+
+networks:
+  # db va redis faqat shu tarmoqda — nginx ularga umuman yeta olmaydi.
+  data:
+  web:
+
+volumes:
+  db-data:
+  uploads:

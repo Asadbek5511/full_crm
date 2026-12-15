@@ -1,0 +1,23 @@
+# Frontend build konteksti — o'rnatilgan paketlar va build natijasi kerak emas.
+node_modules
+dist
+dist-ssr
+
+# Maxfiy ma'lumotlar: VITE_API_URL image'ga build-arg orqali beriladi,
+# `.env` fayli kontekstga tushmasligi kerak (aks holda dev manzili "muzlab" qoladi).
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+.claude
+.vscode
+.idea
+*.log
+logs
+docker-compose*.yml
+Dockerfile
+.dockerignore
+README.md
+DOCKER.md

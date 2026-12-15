@@ -1,0 +1,5 @@
+# Docker compose muhit o'zgaruvchilari — parollar va kalitlar bor.
+.env.docker
+
+.DS_Store
+*.log
